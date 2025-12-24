@@ -25,13 +25,24 @@ const dateslice = createSlice({
   },
 });
 
+const timeSlice = createSlice({
+  name: "time",
+  initialState: null,
+  reducers: {
+    time: (state, action) => {
+      return action.payload;
+    },
+  },
+});
 const store = configureStore({
   reducer: {
     input: inputeslice.reducer,
     date: dateslice.reducer,
+    time: timeSlice.reducer,
   },
 });
 
 export default store;
 export const inputaction = inputeslice.actions;
 export const dateaction = dateslice.actions;
+export const timeaction = timeSlice.actions;
