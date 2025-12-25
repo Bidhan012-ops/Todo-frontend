@@ -5,24 +5,29 @@ import "./App.css"
 import Messege from "./components/Error";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import {setTodos,getTodos,deleteTodos} from "./services/todoservices"; 
 function App() {
   const inputdate = useSelector((store) => store.input);
   const datedate = useSelector((store) => store.date);
-  const [Itemlist, settodoitems] = useState(() => {
-    const saved = localStorage.getItem("to-do");
-    return saved ? JSON.parse(saved) : [];
-  });
-  useEffect(() => {
-    localStorage.setItem("to-do", JSON.stringify(Itemlist));
-  }, [Itemlist]);
-  const addtask = (task, date, time) => {
-    let newlist = [...Itemlist, { task: task, date: date, time: time }];
-    settodoitems(newlist);
+  const [Itemlist, settodoitems] = useState([]);
+  useEffect(() => { 
+    const fetchTodos = async () => {
+      const todos = await getTodos();
+      settodoitems(todos);
+    };
+    fetchTodos();
+  }, []);
+  const addtask = async(task, date, time) => {
+    const newtodo= await setTodos({ task: task, date: date, time: time });
+     console.log("This is in the addtask function",newtodo);
+    let newlist = [...Itemlist,newtodo];
+    settodoitems(newlist); 
   }
-  let Deletetask = (item) => {
+  let Deletetask = (id) => {
     let newlist = Itemlist.filter(val => {
-      return val.task !== item;
+      return val._id !== id;
     })
+    deleteTodos(id);
     settodoitems(newlist);
   }
   return (
@@ -43,7 +48,7 @@ function App() {
                 </h2>
               </div>
             )}
-            <Stask onclick={Deletetask} Itemlist={Itemlist}></Stask>
+            <Stask onclick={Deletetask} Itemlist={Itemlist} setTodos={settodoitems}></Stask>
           </div>
         </div>
       </div>
